@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thumbnail Resizer</title>
+  <link rel="stylesheet" href="/static/css/thumbnail-resizer-theme.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--tr-bg-page);
+      color: var(--tr-text);
+      min-height: 100vh;
+    }
+    .tr-header {
+      background: var(--tr-bg);
+      border-bottom: 1px solid var(--tr-border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tr-header a {
+      color: var(--tr-link);
+      text-decoration: none;
+      font-size: 0.875rem;
+    }
+    .tr-header a:hover { color: var(--tr-link-hover); }
+    .tr-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .tr-title { font-size: 1.75rem; font-weight: 700; color: var(--tr-text); margin: 0 0 0.5rem; }
+    .tr-subtitle { font-size: 0.9375rem; color: var(--tr-text-secondary); margin: 0 0 2rem; max-width: 560px; }
+    .tr-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .tr-grid { grid-template-columns: 1fr; } }
+    .tr-upload-zone {
+      background: var(--tr-surface);
+      border-radius: var(--tr-radius);
+      box-shadow: var(--tr-shadow);
+      border: 1px solid var(--tr-border-light);
+      padding: 2rem;
+      background: linear-gradient(180deg, var(--tr-bg-gradient-start) 0%, var(--tr-bg) 100%);
+    }
+    .tr-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0.875rem 1.5rem;
+      background: var(--tr-primary);
+      color: var(--tr-text-on-primary);
+      border: none;
+      border-radius: var(--tr-radius-btn);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tr-upload-btn:hover { background: var(--tr-primary-hover); }
+    .tr-upload-hint { font-size: 0.8125rem; color: var(--tr-text-muted); text-align: center; margin-top: 0.75rem; }
+    .tr-upload-input { display: none; }
+    .tr-preview-source {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px dashed var(--tr-dotted-divider);
+    }
+    .tr-preview-source img {
+      width: 100%;
+      max-height: 160px;
+      object-fit: contain;
+      border-radius: var(--tr-radius-sm);
+      background: var(--tr-bg-subtle);
+    }
+    .tr-replace-btn {
+      margin-top: 0.75rem;
+      padding: 0.5rem 1rem;
+      background: var(--tr-bg-subtle);
+      border: 1px solid var(--tr-border);
+      border-radius: var(--tr-radius-sm);
+      font-size: 0.875rem;
+      color: var(--tr-text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tr-replace-btn:hover { background: var(--tr-surface-hover); }
+    .tr-right {
+      background: var(--tr-surface);
+      border-radius: var(--tr-radius);
+      box-shadow: var(--tr-shadow);
+      border: 1px solid var(--tr-border-light);
+      padding: 1.5rem;
+    }
+    .tr-preset-label { font-size: 0.8125rem; font-weight: 600; color: var(--tr-text); margin-bottom: 0.75rem; }
+    .tr-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tr-preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.875rem;
+      background: var(--tr-bg);
+      border: 1px solid var(--tr-border);
+      border-radius: var(--tr-radius-btn);
+      font-size: 0.8125rem;
+      color: var(--tr-text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tr-preset-btn:hover { border-color: var(--tr-primary); background: var(--tr-primary-muted); }
+    .tr-preset-btn.active {
+      background: var(--tr-primary);
+      color: var(--tr-text-on-primary);
+      border-color: var(--tr-primary);
+    }
+    .tr-sizes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .tr-size-btn {
+      padding: 0.5rem 1rem;
+      background: var(--tr-bg);
+      border: 1px solid var(--tr-border);
+      border-radius: var(--tr-radius-sm);
+      font-size: 0.8125rem;
+      color: var(--tr-text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tr-size-btn:hover { border-color: var(--tr-primary); }
+    .tr-size-btn.active {
+      border-color: var(--tr-primary);
+      background: var(--tr-primary-muted);
+      color: var(--tr-primary);
+    }
+    .tr-section-title { font-size: 0.9375rem; font-weight: 600; color: var(--tr-text); margin-bottom: 1rem; }
+    .tr-previews {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .tr-preview-card {
+      background: var(--tr-bg-subtle);
+      border-radius: var(--tr-radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--tr-border-light);
+    }
+    .tr-preview-card canvas, .tr-preview-card .tr-preview-placeholder {
+      width: 100%;
+      display: block;
+      background: var(--tr-bg-accent);
+    }
+    .tr-preview-placeholder {
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--tr-text-muted);
+      font-size: 0.8125rem;
+    }
+    .tr-preview-info {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--tr-text-secondary);
+    }
+    .tr-preview-info strong { color: var(--tr-text); }
+    .tr-download-btn {
+      display: block;
+      width: 100%;
+      margin-top: 0.35rem;
+      padding: 0.4rem 0.5rem;
+      background: var(--tr-primary);
+      color: var(--tr-text-on-primary);
+      border: none;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tr-download-btn:hover { background: var(--tr-primary-hover); }
+    .tr-empty { color: var(--tr-text-muted); font-size: 0.9375rem; padding: 2rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="tr-header">
+    <a href="/">← Back to YouTube Scraper</a>
+  </header>
+  <div class="tr-container">
+    <h1 class="tr-title">Thumbnail Resizer</h1>
+    <p class="tr-subtitle">Resize your image to the right dimensions for YouTube, Instagram, and other platforms. Pick a preset and download.</p>
+
+    <div class="tr-grid">
+      <div class="tr-upload-zone">
+        <input type="file" id="fileInput" class="tr-upload-input" accept="image/*">
+        <button type="button" id="uploadBtn" class="tr-upload-btn">Upload Image</button>
+        <p class="tr-upload-hint">or drag and drop an image here</p>
+        <div id="sourcePreview" class="tr-preview-source" style="display: none;">
+          <img id="sourceImg" src="" alt="Upload preview">
+          <button type="button" id="replaceBtn" class="tr-replace-btn">Replace Image</button>
+        </div>
+      </div>
+
+      <div class="tr-right">
+        <div class="tr-preset-label">Platform</div>
+        <div class="tr-presets" id="platformPresets"></div>
+        <div class="tr-preset-label">Size</div>
+        <div class="tr-sizes" id="sizePresets"></div>
+        <div class="tr-section-title" id="sectionTitle">Standard</div>
+        <div id="previewGrid" class="tr-previews">
+          <p class="tr-empty">Upload an image to see resized previews.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      standard: [
+        { name: 'Phone', w: 1080, h: 1920 },
+        { name: 'Portrait', w: 1000, h: 1500 },
+        { name: 'Square', w: 1080, h: 1080 },
+        { name: 'Slide', w: 2048, h: 1536 },
+        { name: 'Landscape', w: 1920, h: 1080 }
+      ],
+      youtube: [
+        { name: 'Thumbnail', w: 1280, h: 720 },
+        { name: 'Banner', w: 2560, h: 1440 },
+        { name: 'Channel Art', w: 2560, h: 1440 },
+        { name: 'End Screen', w: 1920, h: 1080 }
+      ],
+      instagram: [
+        { name: 'Post', w: 1080, h: 1080 },
+        { name: 'Story', w: 1080, h: 1920 },
+        { name: 'Landscape', w: 1080, h: 566 },
+        { name: 'Portrait', w: 1080, h: 1350 }
+      ],
+      facebook: [
+        { name: 'Post', w: 1200, h: 630 },
+        { name: 'Story', w: 1080, h: 1920 },
+        { name: 'Cover', w: 820, h: 312 }
+      ],
+      pinterest: [
+        { name: 'Pin', w: 1000, h: 1500 },
+        { name: 'Square', w: 1000, h: 1000 }
+      ],
+      twitter: [
+        { name: 'Post', w: 1200, h: 675 },
+        { name: 'Header', w: 1500, h: 500 }
+      ],
+      linkedin: [
+        { name: 'Post', w: 1200, h: 627 },
+        { name: 'Banner', w: 1584, h: 396 },
+        { name: 'Background', w: 1920, h: 1080 }
+      ]
+    };
+
+    const PLATFORMS = [
+      { id: 'standard', label: 'Standard', icon: '▢' },
+      { id: 'youtube', label: 'YouTube', icon: '▶' },
+      { id: 'instagram', label: 'Instagram', icon: '◇' },
+      { id: 'facebook', label: 'Facebook', icon: 'f' },
+      { id: 'pinterest', label: 'Pinterest', icon: 'P' },
+      { id: 'twitter', label: 'Twitter', icon: '𝕏' },
+      { id: 'linkedin', label: 'LinkedIn', icon: 'in' }
+    ];
+
+    let sourceImage = null;
+    let currentPlatform = 'standard';
+
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const sourcePreview = document.getElementById('sourcePreview');
+    const sourceImg = document.getElementById('sourceImg');
+    const replaceBtn = document.getElementById('replaceBtn');
+    const platformPresets = document.getElementById('platformPresets');
+    const sizePresets = document.getElementById('sizePresets');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const previewGrid = document.getElementById('previewGrid');
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const url = URL.createObjectURL(file);
+      sourceImage = new Image();
+      sourceImage.crossOrigin = 'anonymous';
+      sourceImage.onload = function () {
+        sourceImg.src = url;
+        sourcePreview.style.display = 'block';
+        renderPreviews();
+      };
+      sourceImage.src = url;
+    }
+
+    uploadBtn.addEventListener('click', () => fileInput.click());
+    replaceBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+    const zone = document.querySelector('.tr-upload-zone');
+    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.style.background = 'var(--tr-primary-muted)'; });
+    zone.addEventListener('dragleave', () => { zone.style.background = ''; });
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.style.background = '';
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    PLATFORMS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tr-preset-btn' + (p.id === currentPlatform ? ' active' : '');
+      btn.textContent = p.icon ? `${p.icon} ${p.label}` : p.label;
+      btn.dataset.platform = p.id;
+      btn.addEventListener('click', () => {
+        currentPlatform = p.id;
+        platformPresets.querySelectorAll('.tr-preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        sectionTitle.textContent = p.label;
+        renderPreviews();
+      });
+      platformPresets.appendChild(btn);
+    });
+
+    function drawResized(canvas, w, h, fill) {
+      if (!sourceImage) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = w;
+      canvas.height = h;
+      const scale = Math.max(w / sourceImage.width, h / sourceImage.height);
+      const sw = sourceImage.width * scale;
+      const sh = sourceImage.height * scale;
+      const sx = (w - sw) / 2;
+      const sy = (h - sh) / 2;
+      if (fill) {
+        ctx.drawImage(sourceImage, 0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#f0f0f0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(sourceImage, sx, sy, sw, sh);
+      }
+    }
+
+    function renderPreviews() {
+      previewGrid.innerHTML = '';
+      if (!sourceImage) {
+        previewGrid.innerHTML = '<p class="tr-empty">Upload an image to see resized previews.</p>';
+        return;
+      }
+      const sizes = PRESETS[currentPlatform] || PRESETS.standard;
+      const maxPreview = 280;
+      sizes.forEach(({ name, w, h }) => {
+        const card = document.createElement('div');
+        card.className = 'tr-preview-card';
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(maxPreview / w, maxPreview / h, 1);
+        const pw = Math.round(w * scale);
+        const ph = Math.round(h * scale);
+        drawResized(canvas, pw, ph, true);
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+        canvas.style.aspectRatio = `${w} / ${h}`;
+        const info = document.createElement('div');
+        info.className = 'tr-preview-info';
+        info.innerHTML = `<strong>${name}</strong> · ${w} × ${h}`;
+        const dl = document.createElement('button');
+        dl.type = 'button';
+        dl.className = 'tr-download-btn';
+        dl.textContent = 'Download';
+        dl.addEventListener('click', () => {
+          const c = document.createElement('canvas');
+          drawResized(c, w, h, true);
+          c.toBlob(blob => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `thumbnail-${name.replace(/\s/g, '-')}-${w}x${h}.png`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+          }, 'image/png');
+        });
+        card.appendChild(canvas);
+        card.appendChild(info);
+        card.appendChild(dl);
+        previewGrid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>

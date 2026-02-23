@@ -1,0 +1,99 @@
+/**
+ * Thumbnail Resizer — Color Scheme
+ * Inspired by a clean, modern editor UI: light base, purple primary, soft accents.
+ * Use by linking this file and applying the classes or CSS variables below.
+ */
+
+:root {
+  /* Primary — purple for CTAs, selected states, toggles */
+  --tr-primary: #625def;
+  --tr-primary-hover: #5046d6;
+  --tr-primary-light: #e8e7fc;
+  --tr-primary-muted: rgba(98, 93, 239, 0.12);
+
+  /* Backgrounds */
+  --tr-bg: #ffffff;
+  --tr-bg-page: #fafafa;
+  --tr-bg-subtle: #f5f5f5;
+  --tr-bg-accent: #ebf6ff;        /* light blue for preview/canvas areas */
+  --tr-bg-gradient-start: #fff5f9; /* soft pink */
+  --tr-bg-gradient-end: #ffffff;
+
+  /* Text */
+  --tr-text: #333333;
+  --tr-text-secondary: #666666;
+  --tr-text-muted: #888888;
+  --tr-text-on-primary: #ffffff;
+
+  /* Borders & dividers */
+  --tr-border: #e5e7eb;
+  --tr-border-light: #f0f0f0;
+  --tr-dotted-divider: #e0e0e0;
+
+  /* Surfaces (cards, dropdowns) */
+  --tr-surface: #ffffff;
+  --tr-surface-hover: #f9fafb;
+  --tr-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --tr-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --tr-radius: 12px;
+  --tr-radius-sm: 8px;
+  --tr-radius-btn: 10px;
+
+  /* Links */
+  --tr-link: #4183d7;
+  --tr-link-hover: #2d6bb8;
+
+  /* Social / platform accents (optional) */
+  --tr-youtube: #ff0000;
+  --tr-instagram: #e4405f;
+  --tr-facebook: #1877f2;
+  --tr-pinterest: #bd081c;
+  --tr-twitter: #000000;
+  --tr-linkedin: #0a66c2;
+  --tr-whatsapp: #25d366;
+  --tr-twitch: #9146ff;
+
+  /* State */
+  --tr-success: #10b981;
+  --tr-error: #ef4444;
+  --tr-warning: #f59e0b;
+  --tr-badge-new: #625def;
+}
+
+/* Optional utility classes using the scheme */
+.tr-bg-page { background-color: var(--tr-bg-page); }
+.tr-bg-gradient {
+  background: linear-gradient(180deg, var(--tr-bg-gradient-start) 0%, var(--tr-bg-gradient-end) 100%);
+}
+.tr-card {
+  background: var(--tr-surface);
+  border-radius: var(--tr-radius);
+  box-shadow: var(--tr-shadow);
+  border: 1px solid var(--tr-border-light);
+}
+.tr-btn-primary {
+  background: var(--tr-primary);
+  color: var(--tr-text-on-primary);
+  border-radius: var(--tr-radius-btn);
+  font-weight: 600;
+}
+.tr-btn-primary:hover {
+  background: var(--tr-primary-hover);
+}
+.tr-btn-ghost {
+  background: transparent;
+  color: var(--tr-text);
+}
+.tr-btn-ghost:hover {
+  background: var(--tr-surface-hover);
+}
+.tr-text-heading { color: var(--tr-text); }
+.tr-text-body { color: var(--tr-text-secondary); }
+.tr-text-muted { color: var(--tr-text-muted); }
+.tr-selected {
+  border-color: var(--tr-primary);
+  background: var(--tr-primary-muted);
+}
+.tr-toggle-accent {
+  accent-color: var(--tr-primary);
+}
